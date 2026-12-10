@@ -80,11 +80,15 @@ Python 3.11 was used for this case study.
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
+python scripts/render_readme_figures.py readme-figures
 python scripts/plot_results.py
 ```
 
-The script reads the [Cirrus timing table](data/cirrus-stages.csv) and
-[raw local timings](data/local-comparison.json) to regenerate the PNG and SVG
-in `figures/`. The [archive check](data/archive-check.json) records the
-snapshot comparison. See the [measurement method](docs/method.md) for the
-source attribution, controlled conditions and limits of the comparison.
+The README renderer reads the [saved Apple M1 timings](data/local-comparison.json),
+checks the medians against the individual samples, and writes the desktop and
+mobile PNGs to a new output directory. The combined plotting script reads the
+[Cirrus timing table](data/cirrus-stages.csv) and the local timings to regenerate
+the PNG and SVG in `figures/`. These commands recreate the charts from recorded
+timings. Rerunning the original C solvers requires the coursework archive.
+See the [archive check](data/archive-check.json) for the snapshot comparison and
+the [measurement method](docs/method.md) for the controlled conditions.
