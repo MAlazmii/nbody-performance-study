@@ -13,7 +13,10 @@ calling the solver once. The [raw timings](data/local-comparison.json) and
 Python plotting script are included here. The C implementations are in the
 coursework archive.
 
-![Apple M1 runtime samples for the supplied and submitted solvers. Across five runs per build, the medians were 13.32 and 0.78 seconds, respectively.](figures/m1-solver-timings.png)
+<picture>
+  <source media="(max-width: 767px)" srcset="figures/m1-solver-timings-mobile.png">
+  <img src="figures/m1-solver-timings.png" alt="Apple M1 runtime samples for the supplied and submitted solvers. Across five runs per build, the medians were 13.32 and 0.78 seconds, respectively.">
+</picture>
 
 Dots mark individual local timings and diamonds mark the medians.
 
