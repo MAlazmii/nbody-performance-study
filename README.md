@@ -1,10 +1,17 @@
 # N-body Performance Study
 
-A CPU performance case study based on my 2024–25 MSc Performance Programming
-work at the University of Edinburgh. I profiled a supplied gravitational
-simulation on Cirrus and investigated how compiler options, loop fusion and
-cache blocking affected its runtime. A follow-up experiment rebuilds the
-supplied and submitted C implementations with the same compiler flags.
+For my 2024–25 MSc Performance Programming coursework at the University of
+Edinburgh, I profiled a C gravitational solver on Cirrus. The supplied version
+stored particle-pair separations for a later pass. I changed it to accumulate
+forces as it computed each interaction and grouped the pair loops into blocks
+to reuse values in cache.
+
+In a [follow-up on an Apple M1](#fresh-local-comparison), the median runtime
+for 20 steps fell from **13.32 s to 0.78 s**. Both builds used the same 4,096
+particles and compiler flags. I timed five fresh processes per build, each
+calling the solver once. The [raw timings](data/local-comparison.json) and
+Python plotting script are included here. The C implementations are in the
+coursework archive.
 
 ![Two plots showing the six historical Cirrus stage runtimes and every Apple M1 timing sample with the median](figures/performance.png)
 
