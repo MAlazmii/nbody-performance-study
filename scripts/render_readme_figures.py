@@ -1,4 +1,4 @@
-"""Render the desktop and mobile README charts from the saved Apple M1 timings."""
+"""Render the compact README chart and two earlier views of the Apple M1 timings."""
 
 import argparse
 import json
@@ -123,9 +123,50 @@ def render_mobile(record):
     return image
 
 
+def render_compact(record):
+    paper = "#FAFBF7"
+    ink = "#202B24"
+    muted = "#4A5A50"
+    grid = "#DCE2D7"
+    image = Image.new("RGB", (768, 590), paper)
+    draw = ImageDraw.Draw(image)
+    draw.text((39, 28), "Apple M1 runtime", font=font(43, True), fill=ink, anchor="lt")
+    context = f"{record['particles']:,} particles · {record['steps_per_sample']} steps · 5 runs per solver"
+    draw.text((41, 83), context, font=font(25), fill=muted, anchor="lt")
+
+    left, right, top, bottom, maximum = 232, 714, 153, 464, 16
+
+    def x(seconds):
+        return round(left + seconds / maximum * (right - left))
+
+    for tick in range(0, maximum + 1, 4):
+        draw.line((x(tick), top, x(tick), bottom), fill=grid, width=2)
+        draw.text((x(tick), 487), str(tick), font=font(27), fill=muted, anchor="mt")
+    draw.line((left, bottom, right, bottom), fill=grid, width=2)
+    for key, label, color, y in (
+        ("supplied", "Supplied", "#8D4D33", 221),
+        ("submitted", "Revised", "#1F6959", 370),
+    ):
+        samples = sorted(record["seconds"][key])
+        middle = record["median_seconds"][key]
+        draw.text((41, y - 23), label, font=font(32, True), fill=ink, anchor="lt")
+        draw.text((41, y + 21), f"{middle:.2f} s median", font=font(23), fill=color, anchor="lt")
+        draw.line((left, y, right, y), fill=grid, width=2)
+        draw.line((x(samples[0]), y, x(samples[-1]), y), fill=color, width=4)
+        # Jitter only vertically to preserve the exact linear-scale times.
+        for sample, offset in zip(samples, (-34, -17, 0, 17, 34)):
+            cx, cy = x(sample), y + offset
+            draw.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=color, outline=paper, width=1)
+        cx, cy = x(middle), y + 53
+        draw.polygon(((cx, cy - 9), (cx + 9, cy), (cx, cy + 9), (cx - 9, cy)), fill=color)
+
+    draw.text(((left + right) // 2, 536), "Runtime per sample (s)", font=font(27), fill=ink, anchor="mt")
+    return image
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output_directory", type=Path, help="new directory for the two PNG files")
+    parser.add_argument("output_directory", type=Path, help="new directory for the three PNG files")
     directory = parser.parse_args().output_directory
     if directory.exists() or directory.is_symlink():
         parser.error("choose an output directory that does not exist")
@@ -134,12 +175,14 @@ def main():
     validate(record)
     plt.rcParams["font.family"] = "DejaVu Sans"
 
-    # Reserve a fresh directory before opening either output file.
+    # Reserve a fresh directory before opening any output file.
     directory.mkdir(parents=True)
     with (directory / "m1-solver-timings.png").open("xb") as output:
         render_desktop(record, output)
     with (directory / "m1-solver-timings-mobile.png").open("xb") as output:
         render_mobile(record).save(output, format="PNG", optimize=True)
+    with (directory / "nbody-readme.png").open("xb") as output:
+        render_compact(record).save(output, format="PNG", optimize=True)
 
 
 if __name__ == "__main__":
