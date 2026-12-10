@@ -11,12 +11,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-INK = "#e6eef3"
-MUTED = "#a9bbca"
-BACKGROUND = "#101923"
-PANEL = "#172431"
-TEAL = "#58d5bb"
-GOLD = "#f2b968"
+INK = "#192532"
+MUTED = "#46535e"
+BACKGROUND = "#edf1f4"
+GRID = "#c1cbd4"
+SLATE = "#465e72"
+RUST = "#a34424"
 
 
 def main():
@@ -36,19 +36,21 @@ def main():
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 12, "text.color": INK,
         "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": INK,
-        "svg.hashsalt": "nbody-performance-study-v1",
+        "svg.hashsalt": "nbody-performance-study-v2",
     })
     fig, (left, right) = plt.subplots(
         1, 2, figsize=(13, 6.8), facecolor=BACKGROUND,
         gridspec_kw={"width_ratios": [1.55, 1]},
     )
     fig.subplots_adjust(left=.295, right=.95, bottom=.22, top=.73, wspace=.55)
-    fig.text(.07, .91, "Optimising an N-body simulation", size=27, weight="bold")
-    fig.text(.07, .855, "A Cirrus coursework retrospective and a same-flags local comparison", color=MUTED, size=13)
+    fig.text(.07, .91, "N-body runtimes on Cirrus and Apple M1", size=25, weight="bold")
+    fig.text(.07, .855, "Historical optimisation stages and a controlled local comparison", color=MUTED, size=13)
     for ax in (left, right):
-        ax.set_facecolor(PANEL)
+        ax.set_facecolor(BACKGROUND)
         ax.spines[:].set_visible(False)
-        ax.grid(axis="x", color=MUTED, alpha=.18, linewidth=.7)
+        ax.spines["bottom"].set_visible(True)
+        ax.spines["bottom"].set_color(GRID)
+        ax.grid(axis="x", color=GRID, linewidth=.8)
         ax.tick_params(length=0, pad=8)
         ax.set_axisbelow(True)
 
@@ -59,8 +61,10 @@ def main():
     left.set_xscale("log")
     left.set_xlim(10, 1400)
     left.set_xticks([10, 30, 100, 300, 1000], ["10", "30", "100", "300", "1,000"])
-    left.hlines(y, 10, historical, color=TEAL, alpha=.40, linewidth=2)
-    left.scatter(historical, y, c=[MUTED, TEAL, TEAL, TEAL, TEAL, GOLD], s=60, zorder=3)
+    left.plot(historical, y, color=SLATE, linewidth=1.6, alpha=.7,
+              drawstyle="steps-post", zorder=2)
+    left.scatter(historical[:-1], y[:-1], color=SLATE, s=56, zorder=3)
+    left.scatter(historical[-1], y[-1], marker="s", color=RUST, s=56, zorder=3)
     left.set_yticks(y, plot_labels)
     left.invert_yaxis()
     left.set_xlabel("Runtime (s, log scale)")
@@ -72,16 +76,16 @@ def main():
     right.set_ylim(1.55, -.55)
     right.set_xlim(0, max(samples["supplied"] + samples["submitted"]) * 1.15)
     right.set_xlabel("Solver runtime (s)")
-    for y_pos, name, color in zip([0, 1], variants, [MUTED, TEAL]):
+    for y_pos, name in enumerate(variants):
         values = samples[name]
         median = local["median_seconds"][name]
-        right.scatter(values, [y_pos + offset for offset in [-.12, -.06, 0, .06, .12]], color=color, s=28, alpha=.85)
-        right.scatter(median, y_pos + .23, marker="D", color=GOLD, s=42)
+        right.scatter(values, [y_pos + offset for offset in [-.12, -.06, 0, .06, .12]], color=SLATE, s=28, alpha=.85)
+        right.scatter(median, y_pos + .23, marker="D", color=RUST, s=46)
         right.annotate(f"{median:.2f} s median", (median, y_pos + .42),
                        va="center", ha="right" if name == "supplied" else "left", size=10)
 
     fig.text(.07, .105, "Cirrus records six reported stages with different source or compiler settings. Repeat counts were unavailable.", size=10, color=MUTED)
-    fig.text(.07, .067, "Apple M1 shows every sample and the median (gold diamond). Both builds used the same flags and input.", size=10, color=MUTED)
+    fig.text(.07, .067, "Apple M1 shows every sample and the median (rust diamond). Both builds used the same flags and input.", size=10, color=MUTED)
     for ext in ("png", "svg"):
         metadata = {"Software": "N-body performance study"} if ext == "png" else {"Date": None, "Title": "N-body performance study"}
         output = ROOT / f"figures/performance.{ext}"
