@@ -13,10 +13,12 @@ calling the solver once. The [raw timings](data/local-comparison.json) and
 Python plotting script are included here. The C implementations are in the
 coursework archive.
 
-<img src="figures/nbody-readme.png" alt="Apple M1 runtimes for the supplied and revised solvers, with five runs per variant. The medians were 13.32 and 0.78 seconds, respectively." width="600">
+<picture>
+  <source media="(max-width: 767px)" srcset="figures/m1-solver-timings-mobile.png">
+  <img src="figures/m1-solver-timings.png" alt="Apple M1 runtime samples for the supplied and submitted solvers. Across five runs per build, the medians were 13.32 and 0.78 seconds, respectively.">
+</picture>
 
-Dots mark individual local timings, lines span the observed ranges, and diamonds
-mark the medians.
+Dots mark individual local timings and diamonds mark the medians.
 
 ## What changed
 
@@ -83,9 +85,8 @@ python scripts/plot_results.py
 ```
 
 The README renderer reads the [saved Apple M1 timings](data/local-comparison.json),
-checks the medians against the individual samples, and writes `nbody-readme.png`
-alongside the earlier desktop and mobile views in a new output directory. The
-combined plotting script reads the
+checks the medians against the individual samples, and writes the desktop and
+mobile PNGs to a new output directory. The combined plotting script reads the
 [Cirrus timing table](data/cirrus-stages.csv) and the local timings to regenerate
 the PNG and SVG in `figures/`. These commands recreate the charts from recorded
 timings. Rerunning the original C solvers requires the coursework archive.
