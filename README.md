@@ -13,7 +13,9 @@ calling the solver once. The [raw timings](data/local-comparison.json) and
 Python plotting script are included here. The C implementations are in the
 coursework archive.
 
-![Two plots showing the six historical Cirrus stage runtimes and every Apple M1 timing sample with the median](figures/performance.png)
+![Apple M1 runtime samples for the supplied and submitted solvers. Across five runs per build, the medians were 13.32 and 0.78 seconds, respectively.](figures/m1-solver-timings.png)
+
+Dots mark individual local timings and diamonds mark the medians.
 
 ## What changed
 
@@ -40,6 +42,13 @@ These are the six stages in the submitted report's summary table. The
 in compiler settings. The archived 100-step snapshot is byte-identical to
 its saved reference. An equivalent-time reference is unavailable for the
 later snapshots.
+
+<details>
+<summary>See the complete Cirrus and Apple M1 timing figure</summary>
+
+![Two panels showing the six historical Cirrus stage runtimes and the five Apple M1 timing samples per build.](figures/performance.png)
+
+</details>
 
 ## Fresh local comparison
 
